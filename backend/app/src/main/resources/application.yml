@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: liferecord
+
+  # 数据源凭据只来自环境变量,不设默认值(不得在仓库中保存任何默认密码或密钥)
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    hikari:
+      data-source-properties:
+        connectionTimeZone: UTC
+
+  flyway:
+    enabled: true
+    clean-disabled: true
+    validate-on-migrate: true
