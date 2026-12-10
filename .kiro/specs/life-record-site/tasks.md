@@ -19,29 +19,29 @@
 ## Tasks
 
 - [ ] 1. 仓库骨架与构建基础
-  - [ ] 1.1 创建根 Maven 聚合与顶层文件
+  - [x] 1.1 创建根 Maven 聚合与顶层文件
     - 创建 `pom.xml`(packaging `pom`,modules:`backend/core`、`backend/app`、`cli`;统一 Java 21、依赖版本管理、surefire/failsafe、`maven-enforcer`)
     - 创建顶层目录占位:`backend/`、`frontend/`、`cli/`、`deploy/`、`.github/workflows/`、`.kiro/steering/`、`.kiro/hooks/`;根目录除这些目录外只允许 `pom.xml`、`README.md`、`.gitignore`、`.editorconfig`
     - 创建 `.gitignore`(`target/`、`node_modules/`、`deploy/state/`、`deploy/.env`、`*.env` 但保留 `.env.example`)、`.editorconfig`、仅含一行标题的 `README.md` 占位
     - _Requirements: 26.1, 26.3, 31.1_
 
-  - [ ] 1.2 创建 `backend/core` 模块骨架
+  - [x] 1.2 创建 `backend/core` 模块骨架
     - `backend/core/pom.xml`:纯 Java 库,**不依赖** Spring、MyBatis-Plus、servlet;测试依赖 JUnit 5、jqwik、AssertJ;运行时仅允许 Jackson、SnakeYAML(供 Frontmatter 解析)
     - 创建包 `app.liferecord.core` 及 `package-info.java`,放置一个可通过的冒烟测试
     - _Requirements: 24.1, 24.2, 31.1_
 
-  - [ ] 1.3 创建 `backend/app` 模块骨架
+  - [x] 1.3 创建 `backend/app` 模块骨架
     - `backend/app/pom.xml`:Spring Boot 3、Web、Validation、Security(仅 crypto + 最小 filter chain)、MyBatis-Plus、Flyway(含 mysql 模块)、MySQL 驱动、Caffeine、springdoc-openapi、logstash-logback-encoder、argon2 依赖;测试依赖 Spring Boot Test、Testcontainers(MySQL)、jqwik、ArchUnit、Mockito;依赖 `backend/core`;最终产物 `target/app.jar`
     - 创建 `app.liferecord.Application` 与各功能包占位 `package-info.java`:`auth`、`content.visibility`、`content.query`、`content.write`、`tag`、`search`、`feed`、`preview`、`media`、`usercli`、`health`、`common`
     - 创建 `src/main/resources/application.yml` 骨架(`spring.flyway.clean-disabled=true`、`validate-on-migrate=true`、`connectionTimeZone=UTC`),不含任何默认密码或默认密钥
     - _Requirements: 24.1, 24.2, 24.3, 27.14, 31.1_
 
-  - [ ] 1.4 创建 `cli` 模块骨架(Publish_CLI)
+  - [x] 1.4 创建 `cli` 模块骨架(Publish_CLI)
     - `cli/pom.xml`:依赖 `backend/core`、picocli、metadata-extractor、阿里云 OSS SDK(仅用于上传与列举)、Jackson;测试依赖 JUnit 5、jqwik、MockWebServer;**不依赖** `backend/app`
     - 创建主类 `app.liferecord.cli.Lr`(picocli 根命令,暂无子命令)与一个可通过的冒烟测试
     - _Requirements: 24.1, 26.1, 31.1_
 
-  - [ ] 1.5 创建 `frontend` 骨架
+  - [x] 1.5 创建 `frontend` 骨架
     - `frontend/package.json`、`vite.config.ts`、`tsconfig.json`、`tailwind.config.ts`、`postcss.config.js`、`eslint.config.js`、`index.html`、`src/main.ts`、`src/App.vue`
     - 依赖:vue、vue-router、pinia、vue-i18n、markdown-it、dompurify、highlight.js、openapi-fetch;开发依赖:typescript、vue-tsc、vite、tailwindcss、vitest、`@vue/test-utils`、jsdom、fast-check、msw、eslint、openapi-typescript
     - 目录:`src/{api,stores,composables,components,views,router,i18n,styles}`;脚本:`dev`、`build`(`vue-tsc` + `vite build`)、`lint`、`test`(`vitest --run`)、`gen:api`
@@ -54,7 +54,7 @@
     - _Requirements: 26.9, 31.1_
 
 - [ ] 2. 核心库(一):标识、时间、可见性、游标(`backend/core`)
-  - [ ] 2.1 实现 `Slug` 与 `TagKey` 校验
+  - [x] 2.1 实现 `Slug` 与 `TagKey` 校验
     - `app.liferecord.core.Slug`:正则 `^[a-z0-9]+(-[a-z0-9]+)*$`,最大长度可配置(默认 100);`TagKey` 复用同一规则;校验失败返回带字段名的错误对象而非抛出未检查异常
     - _Requirements: 5.2, 5.4, 8.2_
 
@@ -63,7 +63,7 @@
     - **Property 1: Slug 与 Tag_Key 校验**
     - _Validates: Requirements 5.2, 5.4, 8.2_
 
-  - [ ] 2.3 实现 `DatePrecision` 与 `OccurredAt`
+  - [x] 2.3 实现 `DatePrecision` 与 `OccurredAt`
     - 精度仅 `day|month|year`,默认 `day`;解析 `YYYY-MM-DD`/`YYYY-MM`/`YYYY` 并规范化为 UTC 零点;拒绝格式不匹配、不存在的日期(如 `2023-02-30`)、非法精度;提供按精度输出字符串的方法与"时间段开区间上界"方法(供 `from` 参数使用)
     - _Requirements: 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 18.5_
 
@@ -77,7 +77,7 @@
     - **Property 4: Occurred_At 拒绝非法输入**
     - _Validates: Requirements 6.5_
 
-  - [ ] 2.6 实现媒体标识纯函数
+  - [x] 2.6 实现媒体标识纯函数
     - `Ulid`(可由给定 `Instant` 生成;校验 26 字符 Crockford 格式)、`UploadedAt`(截断到秒,UTC)、`MediaIdentity.generate(Instant)`(同一时刻生成 Media_ID 与 Uploaded_At)、一致性检查(ULID 毫秒时间戳截断到秒必须等于 `uploadedAt`,ND1)
     - `StorageKey.of(mediaId, uploadedAt, ext)` → `yyyy/MM/<ULID>.<小写ext>`,不含原始文件名;`StorageKey.parse` 逆向解析出 ULID;`MediaUrl.compose(domain, storageKey)` → `domain + "/" + key`
     - `AllowedExtensions`:默认 jpg、jpeg、png、webp、gif、mp4、mov、webm,可由配置覆盖
@@ -99,7 +99,7 @@
     - **Property 8: 媒体 URL 组合与域名变更**
     - _Validates: Requirements 10.8, 10.9, 11.1_
 
-  - [ ] 2.10 实现 `Visibility` 纯判定函数
+  - [x] 2.10 实现 `Visibility` 纯判定函数
     - `PrincipalKind`(VISITOR/MEMBER/OWNER)、`EntryStatus`、`Visibility.decide(kind, status, visibility)`:`draft` 仅 OWNER;`public` 全部可见;`members` 为 MEMBER/OWNER;`owner` 仅 OWNER;**未识别值按 `members` 处理**
     - `Visibility` 取值以字符串保存,新增 `owner` 不需要改表
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.6, 7.11, 13.8_
@@ -109,7 +109,7 @@
     - **Property 15: Visibility 真值表**
     - _Validates: Requirements 7.5, 7.6, 7.7, 7.8, 7.9, 13.8_
 
-  - [ ] 2.12 实现 `Cursor`、`CursorCodec` 与 Timeline 查询参数
+  - [x] 2.12 实现 `Cursor`、`CursorCodec` 与 Timeline 查询参数
     - `CursorCodec`:`base64url(JSON {"v":1,"t":<epoch秒>,"s":"<slug>"})`;解码失败、版本不支持、字段缺失或类型错误 → 返回校验错误(供上层映射 400)
     - `TimelineQuery`:`from`(`YYYY`/`YYYY-MM`/`YYYY-MM-DD` → 开区间上界,复用 2.3)、`limit`(默认 20、最大 50、超过截断、非正整数 → 错误)、`cursor`;默认值可由配置注入
     - _Requirements: 18.3, 18.4, 18.5, 18.6, 18.7, 18.8, 20.11_

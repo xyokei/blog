@@ -40,3 +40,9 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# frontend build output
+frontend/dist/
+
+# jqwik local cache
+.jqwik-database
