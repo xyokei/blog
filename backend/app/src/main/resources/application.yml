@@ -1,17 +1,74 @@
 spring:
   application:
     name: liferecord
-
-  # 数据源凭据只来自环境变量,不设默认值(不得在仓库中保存任何默认密码或密钥)
+  # 数据库凭据只来自环境变量。缺失时由 ConfigurationGuard 在启动前失败,不设默认密码。
   datasource:
-    url: ${DB_URL}
-    username: ${DB_USERNAME}
-    password: ${DB_PASSWORD}
+    url: jdbc:mysql://${MYSQL_HOST:mysql}:${MYSQL_PORT:3306}/${MYSQL_DATABASE:}
+    username: ${MYSQL_USER:}
+    password: ${MYSQL_PASSWORD:}
     hikari:
+      maximum-pool-size: 5
       data-source-properties:
         connectionTimeZone: UTC
-
   flyway:
     enabled: true
     clean-disabled: true
     validate-on-migrate: true
+  web:
+    resources:
+      add-mappings: false
+
+# OpenAPI 文档默认关闭;导出 openapi.json 的 CI 步骤会显式开启。
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+mybatis-plus:
+  global-config:
+    banner: false
+  configuration:
+    map-underscore-to-camel-case: true
+
+site:
+  base-url: ${SITE_BASE_URL:}
+  https: ${SITE_HTTPS:false}
+  trusted-proxy-cidr: ${TRUSTED_PROXY_CIDR:172.28.0.0/24}
+
+jwt:
+  secret: ${JWT_SECRET:}
+  ttl: 2h
+
+publish-token:
+  sha256: ${PUBLISH_TOKEN_SHA256:}
+
+media:
+  public-domain: ${MEDIA_PUBLIC_DOMAIN:}
+  private-domain: ${MEDIA_PRIVATE_DOMAIN:}
+  allowed-extensions: jpg,jpeg,png,webp,gif,mp4,mov,webm
+  signed-url-ttl: 1h
+
+oss:
+  signer:
+    endpoint: ${OSS_SIGNER_ENDPOINT:}
+    access-key-id: ${OSS_SIGNER_ACCESS_KEY_ID:}
+    access-key-secret: ${OSS_SIGNER_ACCESS_KEY_SECRET:}
+    bucket: ${OSS_SIGNER_BUCKET:}
+
+ratelimit:
+  login-per-minute: 10
+
+cache:
+  max-size: 1000
+  ttl: 5m
+
+limits:
+  put-body-bytes: 2097152
+
+timeline:
+  default-limit: 20
+  max-limit: 50
+
+user:
+  min-password-length: 12

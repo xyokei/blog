@@ -115,13 +115,13 @@
     - _Requirements: 18.3, 18.4, 18.5, 18.6, 18.7, 18.8, 20.11_
 
 - [ ] 3. 核心库(二):载荷、Markdown、媒体写回、批量发布(`backend/core`)
-  - [ ] 3.1 实现 `EntryPayload`、`EntryValidator` 与规范化哈希
+  - [x] 3.1 实现 `EntryPayload`、`EntryValidator` 与规范化哈希
     - `EntryPayload`(PUT 请求体的不可变模型):slug、type、occurredAt、precision、status(缺省 `draft`)、visibility(缺省 `public`)、originalLanguage、translations(zh/ja/en 的 title/summary/body)、tags(key + 各语言 label)、media(含 bucket、ext、mime、type、width、height、bytes、originalName、uploadedAt、各语言 caption、role)、demo.url、cover
     - `EntryValidator`:校验 Slug/Tag_Key、Entry_Type(五种)、Visibility、语言码(`zh|ja|en`)、Original_Language 必须为 `zh` 且必须含 zh 版本、`demo` 必须有标题/描述/URL 且 URL 为绝对 `http(s)`、Occurred_At/精度、Media_ID/Uploaded_At/扩展名/bucket;错误列表使用 JSON 路径字段名
     - `EntryCanonicalizer`:字段固定顺序、集合排序、去除空白差异,输出 SHA-256 `content_hash`(不含时间戳)
     - _Requirements: 5.1, 5.3, 5.4, 5.5, 5.6, 5.7, 5.8, 5.9, 7.3, 8.2, 9.1, 9.2, 9.3, 9.4, 9.5, 9.12, 10.10, 13.3_
 
-  - [ ] 3.2 实现 `EntryDocument`、`FrontmatterParser` 与 `PrettyPrinter`
+  - [x] 3.2 实现 `EntryDocument`、`FrontmatterParser` 与 `PrettyPrinter`
     - 按 design 3.5 的 Frontmatter 字段表(OQ-3 默认方案)解析:`type`、`occurredAt`、`precision`、`status`、`private`(→ Visibility `members`)、`title`、`summary`、`tags[{key,label}]`、`cover`、`demo{url,screenshot}`、`media[]`(含 `uploadedAt`、`caption`)
     - 正文中的 `media:<ULID>` 与 `entry:<slug>` 引用提取;本地路径引用(`![x](../../media-src/a.jpg)`)识别为"未上传引用"
     - `.ja.md`/`.en.md` 只承载翻译字段,出现与 zh 不一致的非语言字段时产生警告并忽略
@@ -133,11 +133,11 @@
     - **Property 10: Markdown round-trip**
     - _Validates: Requirements 16.1, 16.3, 16.4_
 
-  - [ ] 3.4 实现 `MediaRefRewriter`(最小文本编辑)
+  - [x] 3.4 实现 `MediaRefRewriter`(最小文本编辑)
     - 把本地路径引用替换为 `media:<ULID>`,并在 Frontmatter 的 `media:` 区块追加条目(含 Media_ID、bucket、ext、mime、type、width、height、bytes、originalName、uploadedAt);除被替换的引用与追加的条目外,其余内容逐字节不变;已含 Media_ID 的引用不处理
     - _Requirements: 15.2, 15.4, 16.7_
 
-  - [ ] 3.5 实现 `BulkPublisher` 与 `PublishTransport`
+  - [x] 3.5 实现 `BulkPublisher` 与 `PublishTransport`
     - `PublishTransport` 函数式接口(`put(EntryPayload)` → 结果/错误);`BulkPublisher.publishAll(files, transport)`:逐个处理,单个失败不中止,结束时汇总全部失败文件与原因,存在失败项时返回非零退出码;不读取本地媒体文件,不上传任何媒体
     - 该类供 CLI(`lr publish --all`)与后端重建等价测试(Property 31)共用
     - _Requirements: 14.2, 14.3, 14.5, 14.6_
@@ -150,7 +150,7 @@
   - 确保所有测试通过(`mvn -B -pl backend/core,cli test`),如有疑问请询问用户。
 
 - [ ] 5. 后端基础设施、数据库与可见性(`backend/app`)
-  - [ ] 5.1 实现 `SiteProperties` 与配置校验
+  - [x] 5.1 实现 `SiteProperties` 与配置校验
     - `@Validated @ConfigurationProperties`:`site.base-url`、`site.https`(缺省 `false`)、`site.trusted-proxy-cidr`(默认 `172.28.0.0/24`)、`jwt.secret`(≥32 字节)、`jwt.ttl`(默认 2h)、`publish-token.sha256`(逗号分隔,支持轮换)、`media.public-domain`、`media.private-domain`、`media.allowed-extensions`、`media.signed-url-ttl`(固定 1h)、`oss.signer.*`、`ratelimit.login-per-minute`(默认 10)、`cache.max-size`(1000)、`cache.ttl`(5m)、`limits.put-body-bytes`(默认 2MB)、`timeline.default-limit/max-limit`(20/50)、`user.min-password-length`(12)
     - 必需变量缺失时启动失败,错误信息只列变量名,不含任何值;`toString()` 对敏感字段输出 `****`;不存在默认密码或默认密钥
     - 在 `application.yml` 中绑定上述键到环境变量名(`JWT_SECRET`、`PUBLISH_TOKEN_SHA256`、`SITE_BASE_URL`、`SITE_HTTPS`、`MEDIA_PUBLIC_DOMAIN`、`MEDIA_PRIVATE_DOMAIN`、`OSS_SIGNER_*`、`MYSQL_*`)
@@ -161,7 +161,7 @@
     - **Property 37: 环境变量校验**
     - _Validates: Requirements 27.14_
 
-  - [ ] 5.3 编写 Flyway `V1__baseline.sql`、实体与 Mapper、测试基础设施
+  - [x] 5.3 编写 Flyway `V1__baseline.sql`、实体与 Mapper、测试基础设施
     - `backend/app/src/main/resources/db/migration/V1__baseline.sql`:严格按 design 4.1 创建 `users`、`entries`、`entry_translations`、`tags`、`tag_labels`、`entry_tags`、`media`、`entry_media`、`entry_media_captions`(`utf8mb4`;标识符列 `ascii_bin`;`visibility` 为 VARCHAR;`media` 无 `storage_key` 列;无邀请/评论表)
     - MyBatis-Plus 实体与 Mapper(仅使用 `#{}` 参数化)、`MybatisPlusConfig`
     - 测试基础设施:`MySqlTestBase`(Testcontainers 单例 MySQL 8,复用,`@BeforeTry`/`@BeforeEach` 清表)、`FixedClockConfig`(可注入固定 `Clock`)
@@ -171,7 +171,7 @@
     - `FlywayBaselineIT`:空库迁移成功;所有表与列存在;`media` 表没有 `storage_key` 列;`slug` 排序规则为 `ascii_bin`;无注册/邀请/评论相关表
     - _Requirements: 10.6, 31.3_
 
-  - [ ] 5.5 实现 `common` Web 基础:RFC 7807、统一 404、请求 id、真实 IP、日志
+  - [x] 5.5 实现 `common` Web 基础:RFC 7807、统一 404、请求 id、真实 IP、日志
     - `ProblemFactory`/`GlobalExceptionHandler`:按 design 11.1 状态码映射表(400、401、403、404、405、409、413、429、503、500);`ProblemFactory.notFound()` 生成固定 404 体(`Content-Type: application/problem+json`、`Cache-Control: no-store`,不回显 slug)
     - `RequestIdFilter`(采用 `X-Request-Id`,格式 `[A-Za-z0-9-]{8,64}`,否则重新生成 ULID,写入 MDC 与响应头);`ClientIpFilter`(仅当 `remoteAddr` 属于可信 CIDR 才采用 `X-Real-IP`)
     - Logback JSON 单行日志配置(`logstash-logback-encoder`)与兜底 `MaskingConverter`(屏蔽 `lrs_…`、JWT、`Signature=`、`password=`);访问日志只记 `path` 不记查询串,不记 `Authorization`/`Cookie`
@@ -182,22 +182,22 @@
     - `GlobalExceptionHandlerTest`(design 11.1 表逐行一个示例)、`UnifiedNotFoundTest`(去除 `requestId` 后逐字节比较)、`ClientIpFilterTest`(可信/不可信对端、伪造 `X-Real-IP`)、`MaskingConverterTest`
     - _Requirements: 3.5, 7.7, 2.9_
 
-  - [ ] 5.7 实现 `/health`
+  - [x] 5.7 实现 `/health`
     - `HealthController`:仅检查数据库连通(`SELECT 1`,2 秒超时,独立短超时连接);200 `{"status":"UP"}` / 503 `{"status":"DOWN"}`;响应体只有该字段,`Cache-Control: no-store`;不检查对象存储
     - _Requirements: 24.8, 24.9, 31.6_
 
-  - [ ] 5.8 实现 `Principal` 类型与 `VisibilityPolicy`
+  - [x] 5.8 实现 `Principal` 类型与 `VisibilityPolicy`
     - `auth.Principal`(sealed:`Visitor`、`Member`、`Owner`、`PublishClient`,仅类型定义)
     - `content.visibility`:`Scope`(VISITOR/MEMBER/OWNER)、`EntryFilter`(构造函数包私有,只有 `VisibilityPolicy` 实现可创建,并生成 SQL 谓词)、`VisibilityPolicy`(`canView`、`filterFor`、`visitorFilter()`),判定委托 core 的 `Visibility`;Visitor 谓词为白名单 `status='published' AND visibility='public'`,Member 为 `status='published' AND visibility <> 'owner'`,Owner 无限制
     - `PublishClient` 的读取与 Visitor 同等处理
     - _Requirements: 7.5, 7.6, 7.7, 7.8, 7.9, 7.10, 7.11, 13.8_
 
-  - [ ] 5.9 实现进程内缓存与失效接口
+  - [x] 5.9 实现进程内缓存与失效接口
     - `common.cache.ScopedCache`(Caffeine,最多 1000 条、写后 5 分钟,均可配置);缓存键 = `scope` + 端点 + 规范化参数;含 Signed_URL 的响应不入缓存
     - `CacheInvalidator`:按"Entry、Timeline、Tag 计数"三类前缀整类失效,供写服务调用;`IndexHtmlProvider` 的独立 60 秒缓存留给任务 8.15
     - _Requirements: 7.13, 24.4, 24.5_
 
-  - [ ] 5.10 实现只读查询仓库(Keyset 分页、Tag、搜索)
+  - [x] 5.10 实现只读查询仓库(Keyset 分页、Tag、搜索)
     - `content.query.EntryQueryRepository`(`findBySlug`、`timeline`、`byTag`、`tagCounts`,每个方法第一个参数为 `EntryFilter`)与 `search.SearchRepository` 接口、默认 `LikeSearchRepository`(仅 `zh`,`% _ \` 转义)
     - 排序键 `(occurred_at DESC, slug DESC)`,展开形式的游标条件、`from` 开区间上界、取 `limit+1` 行判断下一页并用第 `limit` 行生成 `nextCursor`
     - Tag 计数只统计该 Principal 可见且已发布的 Entry,计数为 0 的 Tag 不返回(ND2);未知 Tag 返回空列表

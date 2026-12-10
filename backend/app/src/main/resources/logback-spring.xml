@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <!-- JSON 单行结构化日志输出到 stdout。MDC 字段(requestId、clientIp、method、path、status、durationMs、principal)自动带出。 -->
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <timeZone>UTC</timeZone>
+            <fieldNames>
+                <timestamp>ts</timestamp>
+                <message>msg</message>
+                <logger>logger</logger>
+                <level>level</level>
+                <version>[ignore]</version>
+                <levelValue>[ignore]</levelValue>
+                <thread>[ignore]</thread>
+            </fieldNames>
+            <!-- 兜底脱敏(第二道防线):令牌、JWT、签名、口令 -->
+            <jsonGeneratorDecorator class="net.logstash.logback.mask.MaskingJsonGeneratorDecorator">
+                <defaultMask>[REDACTED]</defaultMask>
+                <valueMask>
+                    <value>lrs_[A-Za-z0-9]+</value>
+                </valueMask>
+                <valueMask>
+                    <value>eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+</value>
+                </valueMask>
+                <valueMask>
+                    <value>Signature=[^&amp;\s]+</value>
+                </valueMask>
+                <valueMask>
+                    <value>(?i)password[=:]\S+</value>
+                </valueMask>
+            </jsonGeneratorDecorator>
+        </encoder>
+    </appender>
+    <root level="INFO">
+        <appender-ref ref="STDOUT"/>
+    </root>
+</configuration>

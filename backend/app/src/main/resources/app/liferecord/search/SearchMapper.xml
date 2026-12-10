@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="app.liferecord.search.SearchMapper">
+
+    <!-- 仅匹配 zh 版本。pattern 已由 Java 转义 \ % _ 并包上 %…%,这里声明转义符为反斜杠。 -->
+    <select id="search" resultMap="app.liferecord.content.query.EntryQueryMapper.entryRow">
+        SELECT <include refid="app.liferecord.content.query.EntryQueryMapper.cols"/>
+        FROM entries e
+        JOIN entry_translations tr ON tr.entry_id = e.id AND tr.lang = 'zh'
+        WHERE <include refid="app.liferecord.content.query.EntryQueryMapper.scope"/>
+          AND (tr.title LIKE #{pattern} ESCAPE '\\'
+               OR tr.summary LIKE #{pattern} ESCAPE '\\'
+               OR tr.body_md LIKE #{pattern} ESCAPE '\\')
+        <include refid="app.liferecord.content.query.EntryQueryMapper.keyset"/>
+        ORDER BY e.occurred_at DESC, e.slug DESC
+        LIMIT #{limit}
+    </select>
+</mapper>

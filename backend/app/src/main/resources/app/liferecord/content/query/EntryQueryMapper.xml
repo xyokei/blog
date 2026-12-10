@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="app.liferecord.content.query.EntryQueryMapper">
+
+    <resultMap id="entryRow" type="app.liferecord.content.query.EntryRow">
+        <constructor>
+            <idArg column="id" javaType="java.lang.Long"/>
+            <arg column="slug" javaType="java.lang.String"/>
+            <arg column="entry_type" javaType="java.lang.String"/>
+            <arg column="occurred_at" javaType="java.time.LocalDateTime"/>
+            <arg column="date_precision" javaType="java.lang.String"/>
+            <arg column="status" javaType="java.lang.String"/>
+            <arg column="visibility" javaType="java.lang.String"/>
+            <arg column="original_language" javaType="java.lang.String"/>
+            <arg column="demo_url" javaType="java.lang.String"/>
+            <arg column="cover_media_id" javaType="java.lang.String"/>
+            <arg column="created_at" javaType="java.time.LocalDateTime"/>
+            <arg column="published_at" javaType="java.time.LocalDateTime"/>
+            <arg column="updated_at" javaType="java.time.LocalDateTime"/>
+        </constructor>
+    </resultMap>
+
+    <resultMap id="tagCount" type="app.liferecord.content.query.TagCount">
+        <constructor>
+            <arg column="tag_key" javaType="java.lang.String"/>
+            <arg column="cnt" javaType="java.lang.Long"/>
+        </constructor>
+    </resultMap>
+
+    <sql id="cols">
+        e.id, e.slug, e.entry_type, e.occurred_at, e.date_precision, e.status, e.visibility,
+        e.original_language, e.demo_url, e.cover_media_id, e.created_at, e.published_at, e.updated_at
+    </sql>
+
+    <!-- 可见性谓词。取值全部是常量,没有任何用户输入。未识别的 visibility 对 MEMBER 可见(按 members 处理)。 -->
+    <sql id="scope">
+        <choose>
+            <when test="filter.visitor">e.status = 'published' AND e.visibility = 'public'</when>
+            <when test="filter.member">e.status = 'published' AND e.visibility &lt;&gt; 'owner'</when>
+            <otherwise>1 = 1</otherwise>
+        </choose>
+    </sql>
+
+    <!-- from 开区间上界,以及展开形式的游标条件(避免行构造器比较对索引的不稳定利用) -->
+    <sql id="keyset">
+        <if test="upper != null">AND e.occurred_at &lt; #{upper}</if>
+        <if test="curT != null">
+            AND (e.occurred_at &lt; #{curT} OR (e.occurred_at = #{curT} AND e.slug &lt; #{curS}))
+        </if>
+    </sql>
+
+    <select id="findBySlug" resultMap="entryRow">
+        SELECT <include refid="cols"/>
+        FROM entries e
+        WHERE <include refid="scope"/>
+          AND e.slug = #{slug}
+    </select>
+
+    <select id="timeline" resultMap="entryRow">
+        SELECT <include refid="cols"/>
+        FROM entries e
+        WHERE <include refid="scope"/>
+        <include refid="keyset"/>
+        ORDER BY e.occurred_at DESC, e.slug DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="byTag" resultMap="entryRow">
+        SELECT <include refid="cols"/>
+        FROM entries e
+        WHERE <include refid="scope"/>
+          AND EXISTS (SELECT 1 FROM entry_tags t WHERE t.entry_id = e.id AND t.tag_key = #{tagKey})
+        <include refid="keyset"/>
+        ORDER BY e.occurred_at DESC, e.slug DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 只统计已发布且对该范围可见的 Entry;INNER JOIN 与 HAVING 保证计数为 0 的 Tag 不出现 -->
+    <select id="tagCounts" resultMap="tagCount">
+        SELECT t.tag_key AS tag_key, COUNT(*) AS cnt
+        FROM entry_tags t
+        JOIN entries e ON e.id = t.entry_id
+        WHERE e.status = 'published' AND <include refid="scope"/>
+        GROUP BY t.tag_key
+        HAVING COUNT(*) &gt; 0
+        ORDER BY t.tag_key
+    </select>
+</mapper>
