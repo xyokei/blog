@@ -42,6 +42,14 @@ public sealed interface Result<T> {
         };
     }
 
+    /** 成功时返回值;失败时返回给定的备用值。 */
+    default T orElse(T fallback) {
+        return switch (this) {
+            case Ok<T> ok -> ok.value();
+            case Err<T> err -> fallback;
+        };
+    }
+
     default ValidationError error() {
         return switch (this) {
             case Ok<T> ok -> throw new IllegalStateException("result is ok");

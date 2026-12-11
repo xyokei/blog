@@ -1,0 +1,8 @@
+# 开发模式(--spring.profiles.active=dev)。只用于本机开发,生产环境不启用。
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs
+  swagger-ui:
+    enabled: true
+    path: /swagger-ui.html
