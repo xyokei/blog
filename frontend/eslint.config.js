@@ -14,12 +14,14 @@ export default tseslint.config(
     // 分层守卫(Req 21.4):展示组件不得访问 api/stores,也不得直接发 HTTP。
     files: ['src/components/**/*.{ts,vue}'],
     rules: {
-      'no-restricted-imports': [
+      // 只允许 `import type`(类型在运行时不存在,不会形成对 api/stores 的依赖)
+      'no-restricted-imports': 'off',
+      '@typescript-eslint/no-restricted-imports': [
         'error',
         {
           patterns: [
-            { group: ['@/api', '@/api/*', '**/api/*'], message: '展示组件不得引入 api 层' },
-            { group: ['@/stores', '@/stores/*', '**/stores/*'], message: '展示组件不得引入 stores' },
+            { group: ['@/api', '@/api/*', '**/api/*'], message: '展示组件不得引入 api 层', allowTypeImports: true },
+            { group: ['@/stores', '@/stores/*', '**/stores/*'], message: '展示组件不得引入 stores', allowTypeImports: true },
           ],
           paths: [{ name: 'axios', message: '展示组件不得发起 HTTP 请求' }],
         },

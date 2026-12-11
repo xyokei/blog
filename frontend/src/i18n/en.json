@@ -1,0 +1,42 @@
+{
+  "app": { "name": "Life Record" },
+  "nav": { "home": "Timeline", "tags": "Tags", "search": "Search", "login": "Log in", "logout": "Log out" },
+  "theme": { "toLight": "Switch to light", "toDark": "Switch to dark" },
+  "lang": { "zh": "中文", "ja": "日本語", "en": "English" },
+  "type": { "article": "Article", "note": "Note", "gallery": "Gallery", "milestone": "Milestone", "demo": "Demo" },
+  "timeline": {
+    "end": "You have reached the end",
+    "empty": "Nothing here yet",
+    "loadFailed": "Failed to load",
+    "retry": "Retry",
+    "loading": "Loading…",
+    "jumpTo": "Jump to",
+    "year": "Year",
+    "month": "Month",
+    "go": "Go",
+    "latest": "Back to latest"
+  },
+  "entry": {
+    "fallbackNotice": "This language version is not available",
+    "draft": "Draft",
+    "membersOnly": "Members only",
+    "openDemo": "Open demo",
+    "back": "Back to timeline",
+    "publishedAt": "Published"
+  },
+  "tags": { "title": "Tags", "empty": "No tags yet", "entries": "{count} entries", "tagTitle": "Tag: {name}" },
+  "search": { "placeholder": "Search (Chinese content only)", "button": "Search", "empty": "No results", "hint": "Type a keyword to search" },
+  "login": {
+    "title": "Log in",
+    "username": "Username",
+    "password": "Password",
+    "submit": "Log in",
+    "failed": "Wrong username or password",
+    "httpsRequired": "Login is unavailable until HTTPS is enabled",
+    "rateLimited": "Too many attempts. Please try again later",
+    "network": "Network error. Please try again"
+  },
+  "notFound": { "title": "Not found", "text": "This page does not exist, or you do not have access.", "back": "Back to home" },
+  "error": { "generic": "Something went wrong", "network": "Network error" },
+  "gallery": { "close": "Close", "open": "View larger" }
+}

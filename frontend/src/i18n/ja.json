@@ -1,0 +1,42 @@
+{
+  "app": { "name": "生活の記録" },
+  "nav": { "home": "タイムライン", "tags": "タグ", "search": "検索", "login": "ログイン", "logout": "ログアウト" },
+  "theme": { "toLight": "ライトに切り替え", "toDark": "ダークに切り替え" },
+  "lang": { "zh": "中文", "ja": "日本語", "en": "English" },
+  "type": { "article": "記事", "note": "メモ", "gallery": "ギャラリー", "milestone": "マイルストーン", "demo": "デモ" },
+  "timeline": {
+    "end": "ここが最後です",
+    "empty": "まだ投稿がありません",
+    "loadFailed": "読み込みに失敗しました",
+    "retry": "再試行",
+    "loading": "読み込み中…",
+    "jumpTo": "移動",
+    "year": "年",
+    "month": "月",
+    "go": "移動",
+    "latest": "最新に戻る"
+  },
+  "entry": {
+    "fallbackNotice": "この言語のバージョンはありません",
+    "draft": "下書き",
+    "membersOnly": "メンバー限定",
+    "openDemo": "デモを開く",
+    "back": "タイムラインに戻る",
+    "publishedAt": "公開日"
+  },
+  "tags": { "title": "タグ", "empty": "タグはまだありません", "entries": "{count} 件", "tagTitle": "タグ:{name}" },
+  "search": { "placeholder": "検索(中国語のみ)", "button": "検索", "empty": "見つかりませんでした", "hint": "キーワードを入力してください" },
+  "login": {
+    "title": "ログイン",
+    "username": "ユーザー名",
+    "password": "パスワード",
+    "submit": "ログイン",
+    "failed": "ユーザー名またはパスワードが違います",
+    "httpsRequired": "HTTPS が有効でないため、ログインは利用できません",
+    "rateLimited": "試行回数が多すぎます。しばらくしてからお試しください",
+    "network": "ネットワークエラーです。しばらくしてからお試しください"
+  },
+  "notFound": { "title": "見つかりません", "text": "ページが存在しないか、閲覧権限がありません。", "back": "ホームに戻る" },
+  "error": { "generic": "エラーが発生しました", "network": "ネットワークエラー" },
+  "gallery": { "close": "閉じる", "open": "拡大表示" }
+}
