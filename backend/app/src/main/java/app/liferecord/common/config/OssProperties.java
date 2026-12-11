@@ -6,7 +6,12 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 @ConfigurationProperties("oss")
 public record OssProperties(Signer signer) {
 
-    public record Signer(String endpoint, String accessKeyId, String accessKeySecret, String bucket) {
+    /**
+     * @param endpoint 区域 endpoint,如 oss-cn-hangzhou.aliyuncs.com,用于推导签名所需的 region
+     * @param region   可选;留空时从 endpoint 推导
+     */
+    public record Signer(String endpoint, String region, String accessKeyId, String accessKeySecret,
+                         String bucket) {
         @Override
         public String toString() {
             return "Signer[endpoint=" + endpoint + ", accessKeyId=****, accessKeySecret=****, bucket=" + bucket + "]";

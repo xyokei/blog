@@ -35,6 +35,9 @@ site:
   base-url: ${SITE_BASE_URL:}
   https: ${SITE_HTTPS:false}
   trusted-proxy-cidr: ${TRUSTED_PROXY_CIDR:172.28.0.0/24}
+  title: Life Record
+  description: A personal record of life.
+  index-html-url: ${INDEX_HTML_URL:http://172.28.0.30/index.html}
 
 jwt:
   secret: ${JWT_SECRET:}
@@ -52,6 +55,7 @@ media:
 oss:
   signer:
     endpoint: ${OSS_SIGNER_ENDPOINT:}
+    region: ${OSS_SIGNER_REGION:}
     access-key-id: ${OSS_SIGNER_ACCESS_KEY_ID:}
     access-key-secret: ${OSS_SIGNER_ACCESS_KEY_SECRET:}
     bucket: ${OSS_SIGNER_BUCKET:}

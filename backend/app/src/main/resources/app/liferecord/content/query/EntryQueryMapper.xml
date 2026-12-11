@@ -42,6 +42,10 @@
     </sql>
 
     <!-- from 开区间上界,以及展开形式的游标条件(避免行构造器比较对索引的不稳定利用) -->
+    <sql id="typeFilter">
+        <if test="type != null">AND e.entry_type = #{type}</if>
+    </sql>
+
     <sql id="keyset">
         <if test="upper != null">AND e.occurred_at &lt; #{upper}</if>
         <if test="curT != null">
@@ -60,6 +64,7 @@
         SELECT <include refid="cols"/>
         FROM entries e
         WHERE <include refid="scope"/>
+        <include refid="typeFilter"/>
         <include refid="keyset"/>
         ORDER BY e.occurred_at DESC, e.slug DESC
         LIMIT #{limit}
@@ -70,6 +75,7 @@
         FROM entries e
         WHERE <include refid="scope"/>
           AND EXISTS (SELECT 1 FROM entry_tags t WHERE t.entry_id = e.id AND t.tag_key = #{tagKey})
+        <include refid="typeFilter"/>
         <include refid="keyset"/>
         ORDER BY e.occurred_at DESC, e.slug DESC
         LIMIT #{limit}

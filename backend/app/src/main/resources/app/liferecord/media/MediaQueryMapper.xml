@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="app.liferecord.media.MediaQueryMapper">
+
+    <select id="findVisible" resultType="app.liferecord.media.MediaEntity">
+        SELECT m.media_id, m.bucket, m.ext, m.mime_type, m.media_type, m.width, m.height, m.bytes,
+               m.original_filename, m.uploaded_at
+        FROM media m
+        WHERE m.media_id = #{mediaId}
+          AND EXISTS (
+              SELECT 1
+              FROM entry_media em
+              JOIN entries e ON e.id = em.entry_id
+              WHERE em.media_id = m.media_id
+                AND <include refid="app.liferecord.content.query.EntryQueryMapper.scope"/>
+          )
+    </select>
+</mapper>

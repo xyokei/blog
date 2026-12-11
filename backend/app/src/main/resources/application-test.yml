@@ -1,0 +1,5 @@
+# 测试与 CI 导出 openapi.json 时使用。生产环境不启用此 profile。
+springdoc:
+  api-docs:
+    enabled: true
+    path: /v3/api-docs

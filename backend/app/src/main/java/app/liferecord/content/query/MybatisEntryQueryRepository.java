@@ -25,13 +25,13 @@ public class MybatisEntryQueryRepository implements EntryQueryRepository {
     }
 
     @Override
-    public List<EntryRow> timeline(EntryFilter filter, TimelineQuery q) {
-        return mapper.timeline(filter, upper(q), curT(q), curS(q), q.limit() + 1);
+    public List<EntryRow> timeline(EntryFilter filter, String type, TimelineQuery q) {
+        return mapper.timeline(filter, type, upper(q), curT(q), curS(q), q.limit() + 1);
     }
 
     @Override
-    public List<EntryRow> byTag(EntryFilter filter, String tagKey, TimelineQuery q) {
-        return mapper.byTag(filter, tagKey, upper(q), curT(q), curS(q), q.limit() + 1);
+    public List<EntryRow> byTag(EntryFilter filter, String tagKey, String type, TimelineQuery q) {
+        return mapper.byTag(filter, tagKey, type, upper(q), curT(q), curS(q), q.limit() + 1);
     }
 
     @Override

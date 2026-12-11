@@ -291,7 +291,7 @@
     - _Validates: Requirements 14.2, 14.3, 14.4_
 
 - [ ] 8. 读取 API:媒体、Timeline、Tag、搜索、RSS/sitemap、预览(`backend/app`)
-  - [ ] 8.1 实现 `media` 包:`MediaStorage`、URL 计算与签名端点
+  - [x] 8.1 实现 `media` 包:`MediaStorage`、URL 计算与签名端点
     - `MediaStorage` 接口只有 `publicUrl`、`signedUrl(key, ttl)`,**没有任何 delete/remove/put/list 方法**;`OssMediaStorage`(本地计算 V4 签名,不发网络请求)与测试用 `InMemoryMediaStorage`
     - `MediaUrlResolver`:完整 URL = 配置的 Media_Domain + "/" + Storage_Key;公开媒体返回 CDN URL;私有媒体仅对通过 `canView` 的已登录 Principal 签发有效期 1 小时的 Signed_URL;Media_Domain 变化无需改库
     - `MediaController`:`GET /api/media?cursor&limit`(Owner JWT 或 Publish_Token `media:read`,返回 `{mediaId,bucket,storageKey}`,`storageKey` 为计算值)、`GET /api/media/{mediaId}/url`(Visitor、不存在、无权限均返回相同 404;`Cache-Control: private, no-store`,不入缓存)
@@ -303,7 +303,7 @@
     - **Property 20: Signed_URL 签发与有效期**
     - _Validates: Requirements 11.2, 11.3, 11.4_
 
-  - [ ] 8.3 实现 Timeline、列表与详情
+  - [x] 8.3 实现 Timeline、列表与详情
     - `TimelineService`/`EntryService`/`TimelineController`/`EntryController`:`GET /api/timeline?lang&from&cursor&limit`、`GET /api/entries?lang&type&tag&cursor&limit`、`GET /api/entries/{slug}?lang`;非法 `lang`/cursor/from/limit → 400;语言版本缺失时回退原文并在响应中带 `lang` 与 `fallback:true`;响应中 Occurred_At 按精度输出并带 Date_Precision;详情含 Signed_URL 时 `Cache-Control: private, no-store`
     - 读取经 `ScopedCache`(键含 `scope`);Visitor 请求 `members`/`draft` 详情返回统一 404;Owner 可见 `draft`
     - _Requirements: 6.6, 7.5, 7.7, 7.8, 7.9, 7.13, 9.2, 9.6, 9.7, 13.8, 18.1, 18.2, 18.3, 18.4, 18.5, 18.6, 18.7, 18.8, 18.9, 18.10, 18.11_
@@ -337,7 +337,7 @@
     - `LanguageFallbackExamplesTest`(缺失语言回退原文并标注 `fallback:true`、非法 `lang` 400)、`ApiResponseFormatTest`(Occurred_At 字符串格式与 Date_Precision 一致:`YYYY`/`YYYY-MM`/`YYYY-MM-DD`)
     - _Requirements: 6.6, 9.2, 9.6, 9.7_
 
-  - [ ] 8.10 实现 Tag 列表与搜索端点
+  - [x] 8.10 实现 Tag 列表与搜索端点
     - `tag.TagController`/`TagService`:`GET /api/tags?lang`(只统计当前 Principal 可见且已发布的 Entry,计数为 0 不返回);`search.SearchController`:`GET /api/search?q&lang&cursor&limit`(关键词为空或仅空白 → 400;仅匹配 `zh`;与 Timeline 同序同游标与数量上限;不缓存)
     - 不提供任何 Tag 写入端点
     - _Requirements: 1.6, 7.8, 7.9, 8.1, 8.4, 8.6, 8.7, 20.1, 20.9, 20.10, 20.11_
@@ -352,7 +352,7 @@
     - **Property 16: 过滤查询**
     - _Validates: Requirements 7.8, 7.9, 8.6, 8.7, 18.11_
 
-  - [ ] 8.13 实现 RSS 与 sitemap
+  - [x] 8.13 实现 RSS 与 sitemap
     - `feed.FeedController`:`GET /rss.xml?lang`(默认 `zh`,非法 400)、`GET /sitemap.xml`(每个 Entry 的各语言 URL 并带 `xhtml:link` alternates);**强制 `visitorFilter()`,忽略任何凭据**;绝对 URL 只取 `site.base-url`;单一缓存键
     - _Requirements: 7.10, 20.8, 23.9_
 
@@ -361,7 +361,7 @@
     - **Property 17: RSS 与 sitemap 强制 Visitor**
     - _Validates: Requirements 7.10, 20.8, 23.9_
 
-  - [ ] 8.15 实现分享预览注入
+  - [x] 8.15 实现分享预览注入
     - `preview.IndexHtmlProvider`(经内部网络 `http://172.28.0.30/index.html` 读取,60 秒缓存并保留最后一次成功副本,从未成功则 502)、`PreviewInjector`(替换 `<!--LR_HEAD-->`:`<title>`、description、`og:title|description|type|url|locale`、公开封面的 `og:image`;不注入正文;`& < > " '` 转义,控制字符与换行替换为空格,标题截 120、描述截 200;描述为空取正文前 160 字符)、`PreviewController` `GET /preview/{lang}/{slug}`
     - `members`、`draft`、不存在、非法 Slug 返回同一状态码 404、同一通用 `index.html`、同一组头,且不回显 Slug;只使用 `visitorFilter()`;不使用 Node SSR
     - _Requirements: 22.1, 22.2, 22.3, 22.4, 22.5_
