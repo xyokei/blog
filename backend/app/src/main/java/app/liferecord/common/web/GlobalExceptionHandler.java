@@ -14,6 +14,7 @@ import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -45,7 +46,10 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(AuthenticationException.class)
     ResponseEntity<ProblemDetail> unauthorized(AuthenticationException ex, HttpServletRequest req) {
-        return ProblemFactory.of(HttpStatus.UNAUTHORIZED, "authentication required", req.getRequestURI());
+        // 登录失败时"用户不存在"与"密码错误"必须得到相同的响应
+        String detail = ex instanceof BadCredentialsException ? "invalid username or password"
+                : "authentication required";
+        return ProblemFactory.of(HttpStatus.UNAUTHORIZED, detail, req.getRequestURI());
     }
 
     @ExceptionHandler(AccessDeniedException.class)

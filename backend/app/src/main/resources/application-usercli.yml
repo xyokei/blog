@@ -1,0 +1,9 @@
+# User_CLI:不启动 Web 服务,不打印横幅,只输出警告以上的日志。
+spring:
+  main:
+    web-application-type: none
+    banner-mode: off
+
+logging:
+  level:
+    root: WARN

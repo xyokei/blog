@@ -208,7 +208,7 @@
     - _Requirements: 18.2, 20.9, 24.8, 24.9_
 
 - [ ] 6. 认证、登录限速与 User_CLI(`backend/app`)
-  - [ ] 6.1 实现 JWT、Publish_Token 与 `PrincipalResolver`
+  - [x] 6.1 实现 JWT、Publish_Token 与 `PrincipalResolver`
     - 基于 `jwt.secret` 的 HS256 JWT(含 `exp`,可注入 `Clock`);`PublishTokenVerifier`(前缀 `lrs_`,仅对比 `.env` 中 SHA-256 列表,常量时间比较,范围 `content:write`、`media:read`);`PrincipalResolver`/过滤器:读取端点遇到过期或无效 JWT 按 Visitor 处理,写入与登录相关端点缺失/无效令牌 → 401,有效但权限不足(Member 写入、Publish_Token 调用 `/api/auth/*`)→ 403
     - 配置 Argon2id `PasswordEncoder` Bean(参数按 4G 服务器调到单次约 100 ms)
     - 最小 `SecurityFilterChain`:无会话、无注册端点、未定义端点 404;不提供邀请、会员管理功能
@@ -218,7 +218,7 @@
     - `AuthRulesTest`:过期/无效 JWT 读取按 Visitor、写入 401;Member 写入 403;Publish_Token 访问 `/api/auth/*` 403;Publish_Token 仅 `content:write`/`media:read`;未定义端点 404
     - _Requirements: 3.7, 3.8, 3.9, 13.9, 13.10, 13.11_
 
-  - [ ] 6.3 实现登录端点与登录限速
+  - [x] 6.3 实现登录端点与登录限速
     - `LoginRateLimiter`(按来源 IP 每分钟 10 次,可配置,可注入 `Clock`,使用 `ClientIpFilter` 解析的 IP)
     - `AuthController` `POST /api/auth/login`:先判 `site.https`(未声明 → 403),再判限速(超限 → 429 并带 `Retry-After`,凭据正确也拒绝),最后校验凭据;用户不存在时也执行一次假哈希;"用户不存在"与"密码错误"返回逐字节相同的 401;成功返回 `200 {token, expiresAt}`;不记录请求体
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 4.1, 4.2, 4.5, 2.9_
@@ -228,7 +228,7 @@
     - **Property 35: 登录统一失败与限速**
     - _Validates: Requirements 3.2, 3.3, 3.4_
 
-  - [ ] 6.5 实现 User_CLI(`usercli` profile)
+  - [x] 6.5 实现 User_CLI(`usercli` profile)
     - `UserCliRunner`(`ApplicationRunner`,仅在 profile `usercli` 装配,`spring.main.web-application-type=none`):`create-user --username --role` 与 `change-password --username`;密码从 stdin 或交互提示读取,**不接受命令行参数传入密码**
     - 用户名已存在(创建)/不存在(改密)、角色不是 `owner|member`、密码短于最小长度 → `users` 表不变、非零退出码并输出原因;成功退出码 0;不打印明文或哈希;不提供密码找回邮件或重置流程
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 2.10, 31.5_
@@ -239,19 +239,19 @@
     - _Validates: Requirements 2.5, 2.6, 2.8, 2.9_
 
 - [ ] 7. 内容发布 API:`PUT/DELETE /api/entries/{slug}`(`backend/app`)
-  - [ ] 7.1 实现写仓库与媒体写入
+  - [x] 7.1 实现写仓库与媒体写入
     - `content.write.EntryWriteRepository`(**唯一无过滤的写仓库**)与 `media` 包的 `MediaWriteRepository`:Entry/Translation 整体替换;Tag 与 Tag_Label upsert(创建不存在的 Tag,更新变化的 Label);`entry_media`、`entry_media_captions` 关联替换(请求中未包含的 Language_Version、Tag 关联、媒体关联被移除)
     - 媒体不可变字段:同一 `media_id` 的 `bucket`、`ext`、`uploaded_at` 与既有记录不同 → 抛出 `MediaImmutableConflictException`(映射 409);宽高、字节数、原始文件名、MIME 允许更新
     - `DELETE` 只删 `entry_*` 关联,**不删除 `media` 行,也不调用任何对象存储删除**
     - _Requirements: 8.3, 10.6, 10.14, 13.1, 13.4, 13.12, 13.13_
 
-  - [ ] 7.2 实现 `EntryWriteService`
+  - [x] 7.2 实现 `EntryWriteService`
     - 在单个事务中:调用 core `EntryValidator`;HTTPS 未声明时 `members` 写入 → 400;公开 Entry 引用 `private` bucket 媒体 → 400 并指出 Media_ID;校验 ULID 时间戳与 `uploadedAt` 一致(ND1)、扩展名在允许列表内
     - 计算 `content_hash`:相同则 no-op(返回 200,不改 `updated_at`、不失效缓存);Published_At 状态机(`draft/无 → published` 写当前时间,保持 `published` 不变,`published → draft` 置 NULL);未指定状态按 `draft`;Occurred_At 早于 Created_At 照常接受
     - 校验失败或处理中异常整体回滚;成功(非 no-op)后调用 `CacheInvalidator`;`DELETE` 不存在的 Slug 抛出 404
     - _Requirements: 4.2, 4.3, 5.9, 5.10, 7.3, 12.3, 13.2, 13.3, 13.5, 13.6, 13.7, 13.8, 24.5_
 
-  - [ ] 7.3 实现写入控制器与测试支撑
+  - [x] 7.3 实现写入控制器与测试支撑
     - `EntryWriteController`:`PUT /api/entries/{slug}`(创建 201 / 替换或 no-op 200;路径 Slug 与请求体不一致 → 400;请求体上限默认 2 MB → 413)、`DELETE /api/entries/{slug}`(204,不存在 404);仅接受 Owner JWT 或 Publish_Token(`content:write`),其余 401/403;不提供 Tag 创建/重命名/删除端点,不提供批量导出端点
     - 测试支撑(后续属性测试共用):`EntryArbitraries`(jqwik 生成合法/非法 `EntryPayload`)、`ReferenceModel`(内存参考模型)、测试用 `FailingMapperDecorator`(事务中途抛错)
     - _Requirements: 1.5, 1.6, 13.1, 13.2, 13.9, 13.10, 13.11, 13.12_

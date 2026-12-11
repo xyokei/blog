@@ -30,6 +30,9 @@ public class AccessLogFilter extends OncePerRequestFilter {
         try {
             chain.doFilter(request, response);
         } finally {
+            if (MDC.get(RequestContext.MDC_PRINCIPAL) == null) {
+                MDC.put(RequestContext.MDC_PRINCIPAL, "visitor");
+            }
             MDC.put("method", request.getMethod());
             MDC.put("path", request.getRequestURI());
             MDC.put("status", Integer.toString(response.getStatus()));
