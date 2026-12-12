@@ -4,12 +4,14 @@ import picocli.CommandLine;
 import picocli.CommandLine.Command;
 
 /**
- * Publish_CLI 根命令。子命令(media upload、publish、media verify、check)在后续任务中添加。
+ * Publish_CLI 根命令。已有子命令:publish。
+ * 后续添加:media upload、media verify、check。
  */
 @Command(
         name = "lr",
         mixinStandardHelpOptions = true,
-        description = "Life record site publish CLI")
+        description = "Life record site publish CLI",
+        subcommands = {PublishCommand.class})
 public class Lr implements Runnable {
 
     @Override

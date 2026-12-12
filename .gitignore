@@ -46,3 +46,6 @@ frontend/dist/
 
 # jqwik local cache
 .jqwik-database
+
+# 本地测试用的示例内容。真实内容在独立的私有 Content_Repo 中,不进代码仓库。
+content-dev/
