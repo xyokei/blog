@@ -53,6 +53,33 @@ final class HttpPublishTransport implements PublishTransport {
         }
     }
 
+    @Override
+    public PublishResult delete(String entryId) {
+        try {
+            URI uri = URI.create(apiBase + "/api/entries/by-id/" + URLEncoder.encode(entryId, StandardCharsets.UTF_8));
+            HttpRequest request = HttpRequest.newBuilder(uri)
+                    .timeout(Duration.ofSeconds(30))
+                    .header("Authorization", "Bearer " + token)
+                    .DELETE()
+                    .build();
+            HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString());
+            int status = response.statusCode();
+            if (status == 204) {
+                return new PublishResult.Success("hidden (removed from server)");
+            }
+            if (status == 404) {
+                return new PublishResult.Success("hidden (not on server)");
+            }
+            return new PublishResult.Failure("HTTP " + status + describe(response.body()));
+        } catch (IOException e) {
+            return new PublishResult.Failure("network error: " + e.getClass().getSimpleName()
+                    + (e.getMessage() == null ? "" : " (" + e.getMessage() + ")"));
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return new PublishResult.Failure("interrupted");
+        }
+    }
+
     private static String resultOf(String body) {
         try {
             JsonNode result = MAPPER.readTree(body).get("result");

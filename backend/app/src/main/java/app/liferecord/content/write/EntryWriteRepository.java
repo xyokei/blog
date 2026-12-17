@@ -27,6 +27,12 @@ public class EntryWriteRepository {
                 .eq("slug", slug).last("FOR UPDATE")));
     }
 
+    /** 按固定标识读取并加行锁。 */
+    public Optional<EntryEntity> lockByUid(String uid) {
+        return Optional.ofNullable(entries.selectOne(new QueryWrapper<EntryEntity>()
+                .eq("uid", uid).last("FOR UPDATE")));
+    }
+
     /** @return 新行的 id */
     public long insert(EntryEntity e) {
         entries.insert(e);
@@ -34,12 +40,13 @@ public class EntryWriteRepository {
     }
 
     /**
-     * 整体更新除 slug 与 created_at 之外的列。可空列为 null 时显式置 NULL
+     * 整体更新除 uid 与 created_at 之外的列(slug 可以修改)。可空列为 null 时显式置 NULL
      * (默认的 updateById 会忽略 null,清空不了 published_at)。
      */
     public void update(EntryEntity e) {
         UpdateWrapper<EntryEntity> u = new UpdateWrapper<EntryEntity>()
                 .eq("id", e.id)
+                .set("slug", e.slug)
                 .set("entry_type", e.entryType)
                 .set("occurred_at", e.occurredAt)
                 .set("date_precision", e.datePrecision)

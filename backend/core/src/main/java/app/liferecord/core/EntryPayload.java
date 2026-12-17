@@ -4,11 +4,13 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * {@code PUT /api/entries/{slug}} 的请求体(不可变模型)。字段保持原始字符串形式,
+ * {@code PUT /api/entries/{slug}} 的请求体(不可变模型)。{@code id} 是条目固定不变的标识(ULID),
+ * 后端据此找到已有条目;{@code slug} 只决定网址,可以修改。字段保持原始字符串形式,
  * 由 {@link EntryValidator} 校验;缺省值在构造时填充(status=draft、visibility=public、
  * precision=day、originalLanguage=zh)。
  */
 public record EntryPayload(
+        String id,
         String slug,
         String type,
         String occurredAt,

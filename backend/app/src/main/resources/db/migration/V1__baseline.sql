@@ -17,7 +17,8 @@ CREATE TABLE users (
 
 CREATE TABLE entries (
   id                BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键。重建索引后会变,所以排序和游标不使用它',
-  slug              VARCHAR(100) CHARACTER SET ascii COLLATE ascii_bin NOT NULL COMMENT 'Entry 的全局唯一标识,小写字母、数字和连字符;对应 Markdown 文件名里的基础名',
+  uid               CHAR(26) CHARACTER SET ascii COLLATE ascii_bin NOT NULL COMMENT '条目的固定标识(ULID),写在中文版 Markdown 的 Frontmatter 里,永远不变、不展示。发布时据此找到已有条目,所以改 slug 不会产生新条目',
+  slug              VARCHAR(100) CHARACTER SET ascii COLLATE ascii_bin NOT NULL COMMENT '网址里的标识,小写字母、数字和连字符;对应 Markdown 文件名里的基础名,可以修改,全局唯一',
   entry_type        VARCHAR(16)  NOT NULL COMMENT '类型:article 长文 / note 短笔记 / gallery 相册 / milestone 里程碑 / demo 演示链接',
   occurred_at       DATETIME(0)  NOT NULL COMMENT '事件实际发生的时间(UTC),已按精度规范化为零点;时间线按它倒序排序',
   date_precision    VARCHAR(8)   NOT NULL DEFAULT 'day' COMMENT 'occurred_at 的精度:day / month / year,决定页面显示到年、月还是日',
@@ -31,6 +32,7 @@ CREATE TABLE entries (
   published_at      DATETIME(0)  NULL COMMENT '发布时间(UTC):草稿变为已发布时写入,保持已发布期间不变,改回草稿时清空',
   updated_at        DATETIME(0)  NOT NULL COMMENT '最后一次内容变更的时间(UTC)',
   PRIMARY KEY (id),
+  UNIQUE KEY uk_entries_uid (uid),
   UNIQUE KEY uk_entries_slug (slug),
   KEY idx_entries_timeline (status, visibility, occurred_at DESC, slug DESC),
   KEY idx_entries_type_timeline (entry_type, status, occurred_at DESC, slug DESC)

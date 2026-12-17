@@ -96,7 +96,8 @@ public final class BulkPublisher {
             return;
         }
         try {
-            PublishResult res = transport.put(a.payload());
+            // 隐藏的文章从服务器移除(本地文件不动);发布的文章创建或整体替换
+            PublishResult res = a.hidden() ? transport.delete(a.id()) : transport.put(a.payload());
             switch (res) {
                 case PublishResult.Success s -> published.add(new BulkReport.PublishedEntry(slug, s.status()));
                 case PublishResult.Failure f -> failures.add(new BulkReport.FailedFile(anchor.path(), f.reason()));

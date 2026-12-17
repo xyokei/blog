@@ -9,6 +9,7 @@ import java.util.Objects;
  */
 public record EntryDocument(
         Language language,
+        String id,
         String type,
         String occurredAt,
         String precision,

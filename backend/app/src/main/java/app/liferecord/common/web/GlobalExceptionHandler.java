@@ -4,6 +4,7 @@ import app.liferecord.common.HttpsRequiredException;
 import app.liferecord.common.MediaImmutableConflictException;
 import app.liferecord.common.NotFoundException;
 import app.liferecord.common.RateLimitExceededException;
+import app.liferecord.common.SlugConflictException;
 import app.liferecord.common.ValidationException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
@@ -71,6 +72,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(MediaImmutableConflictException.class)
     ResponseEntity<ProblemDetail> conflict(MediaImmutableConflictException ex, HttpServletRequest req) {
+        return ProblemFactory.of(HttpStatus.CONFLICT, ex.getMessage(), req.getRequestURI());
+    }
+
+    @ExceptionHandler(SlugConflictException.class)
+    ResponseEntity<ProblemDetail> slugConflict(SlugConflictException ex, HttpServletRequest req) {
         return ProblemFactory.of(HttpStatus.CONFLICT, ex.getMessage(), req.getRequestURI());
     }
 

@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 public class EntryEntity {
     @TableId(type = IdType.AUTO)
     public Long id;
+    public String uid;
     public String slug;
     public String entryType;
     public LocalDateTime occurredAt;

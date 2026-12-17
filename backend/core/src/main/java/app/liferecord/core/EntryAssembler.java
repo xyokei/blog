@@ -14,12 +14,19 @@ import java.util.Set;
  */
 public final class EntryAssembler {
 
-    /** {@code payload} 在 {@code errors} 非空时为 null。 */
-    public record Assembly(EntryPayload payload, List<String> errors, List<String> warnings) {
+    /**
+     * 组装结果。{@code hidden} 为 true 表示文章处于隐藏状态:不生成载荷,调用方应按 {@code id} 从服务器移除。
+     * {@code payload} 在 {@code hidden} 或 {@code errors} 非空时为 null。
+     */
+    public record Assembly(EntryPayload payload, boolean hidden, String id, List<String> errors,
+                           List<String> warnings) {
         public boolean isOk() {
             return errors.isEmpty();
         }
     }
+
+    /** Frontmatter 中 status 的取值:published 发布;hidden 隐藏。draft 与缺省都按隐藏处理。 */
+    public static final String STATUS_PUBLISHED = "published";
 
     private EntryAssembler() {
     }
@@ -34,7 +41,23 @@ public final class EntryAssembler {
         EntryDocument zh = docs.get(Language.ORIGINAL);
         if (zh == null) {
             errors.add("missing the " + Language.ORIGINAL.code() + " (original language) version");
-            return new Assembly(null, errors, warnings);
+            return new Assembly(null, false, null, errors, warnings);
+        }
+        if (zh.id() == null) {
+            errors.add("id: missing (it is generated automatically by 'lr publish')");
+            return new Assembly(null, false, null, errors, warnings);
+        }
+
+        String status = zh.status();
+        boolean published = STATUS_PUBLISHED.equals(status);
+        boolean hidden = status == null || "hidden".equals(status) || "draft".equals(status);
+        if (!published && !hidden) {
+            errors.add("status: must be published or hidden");
+            return new Assembly(null, false, zh.id(), errors, warnings);
+        }
+        if (hidden) {
+            // 隐藏的文章不做内容校验,只需要 id 去服务器上移除
+            return new Assembly(null, true, zh.id(), errors, warnings);
         }
 
         String visibility = Boolean.TRUE.equals(zh.privateFlag()) ? Visibility.MEMBERS : Visibility.PUBLIC;
@@ -56,12 +79,12 @@ public final class EntryAssembler {
 
         checkReferences(slug, zh, docs, media, visibility, knownSlugs, errors);
 
-        EntryPayload payload = new EntryPayload(slug, zh.type(), zh.occurredAt(), zh.precision(), zh.status(),
-                visibility, Language.ORIGINAL.code(), translations, tags, media, demo, zh.cover());
+        EntryPayload payload = new EntryPayload(zh.id(), slug, zh.type(), zh.occurredAt(), zh.precision(),
+                STATUS_PUBLISHED, visibility, Language.ORIGINAL.code(), translations, tags, media, demo, zh.cover());
         for (ValidationError e : validator.validate(payload)) {
             errors.add(e.field() + ": " + e.message());
         }
-        return new Assembly(errors.isEmpty() ? payload : null, errors, warnings);
+        return new Assembly(errors.isEmpty() ? payload : null, false, zh.id(), errors, warnings);
     }
 
     private static List<EntryPayload.Tag> assembleTags(String slug, EntryDocument zh,
@@ -147,6 +170,7 @@ public final class EntryAssembler {
     private static void warnNonLanguageDifferences(String slug, EntryDocument zh, EntryDocument d,
                                                    List<String> warnings) {
         String file = fileOf(slug, d.language());
+        check(file, "id", zh.id(), d.id(), warnings);
         check(file, "type", zh.type(), d.type(), warnings);
         check(file, "occurredAt", zh.occurredAt(), d.occurredAt(), warnings);
         check(file, "precision", zh.precision(), d.precision(), warnings);

@@ -22,7 +22,7 @@ import org.yaml.snakeyaml.nodes.Tag;
  */
 public final class FrontmatterParser {
 
-    private static final Set<String> KNOWN = Set.of("type", "occurredAt", "precision", "status", "private",
+    private static final Set<String> KNOWN = Set.of("id", "type", "occurredAt", "precision", "status", "private",
             "title", "summary", "tags", "cover", "demo", "media");
 
     private FrontmatterParser() {
@@ -77,7 +77,7 @@ public final class FrontmatterParser {
         if (!ctx.errors.isEmpty()) {
             return ctx.result(null);
         }
-        EntryDocument doc = new EntryDocument(language, f.type, f.occurredAt, f.precision, f.status, f.privateFlag,
+        EntryDocument doc = new EntryDocument(language, f.id, f.type, f.occurredAt, f.precision, f.status, f.privateFlag,
                 f.title, f.summary, f.tags, f.cover, f.demo, f.media, fm.body());
         return ctx.result(doc);
     }
@@ -97,6 +97,7 @@ public final class FrontmatterParser {
     }
 
     private static final class Fields {
+        String id;
         String type;
         String occurredAt;
         String precision;
@@ -119,6 +120,7 @@ public final class FrontmatterParser {
             String key = keyNode.getValue();
             Node v = t.getValueNode();
             switch (key) {
+                case "id" -> f.id = ctx.scalar(v, key);
                 case "type" -> f.type = ctx.scalar(v, key);
                 case "occurredAt" -> f.occurredAt = ctx.scalar(v, key);
                 case "precision" -> f.precision = ctx.scalar(v, key);

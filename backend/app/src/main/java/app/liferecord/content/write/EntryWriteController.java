@@ -23,7 +23,9 @@ public class EntryWriteController {
         this.service = service;
     }
 
-    /** 创建返回 201;整体替换或内容未变化返回 200。 */
+    /**
+     * 创建返回 201;整体替换或内容未变化返回 200。条目由请求体里的 id 定位,路径里的 slug 是它的网址标识。
+     */
     @PutMapping("/api/entries/{slug}")
     ResponseEntity<Map<String, String>> put(@PathVariable String slug, @RequestBody EntryPayload body) {
         PutResult r = service.put(slug, body);
@@ -31,10 +33,13 @@ public class EntryWriteController {
                 .body(Map.of("slug", slug, "result", r.label()));
     }
 
-    /** 删除 Entry 及其关联,不删除媒体文件。成功 204,不存在 404。 */
-    @DeleteMapping("/api/entries/{slug}")
-    ResponseEntity<Void> delete(@PathVariable String slug) {
-        service.delete(slug);
+    /**
+     * 按固定 id 删除 Entry 及其关联,不删除媒体文件。成功 204,不存在 404。
+     * 用固定 id 而不是 slug,因为 slug 可以修改,本地的 slug 不一定等于服务器上的。
+     */
+    @DeleteMapping("/api/entries/by-id/{id}")
+    ResponseEntity<Void> delete(@PathVariable String id) {
+        service.delete(id);
         return ResponseEntity.noContent().build();
     }
 }

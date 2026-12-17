@@ -45,6 +45,7 @@ public final class EntryCanonicalizer {
 
     private static Map<String, Object> toTree(EntryPayload p) {
         Map<String, Object> root = new TreeMap<>();
+        put(root, "id", p.id());
         put(root, "slug", p.slug());
         put(root, "type", p.type());
         put(root, "occurredAt", normalizeOccurredAt(p));

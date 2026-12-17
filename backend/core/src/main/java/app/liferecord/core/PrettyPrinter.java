@@ -11,6 +11,7 @@ public final class PrettyPrinter {
 
     public static String print(EntryDocument d) {
         StringBuilder sb = new StringBuilder("---\n");
+        scalar(sb, "id", d.id());
         scalar(sb, "type", d.type());
         scalar(sb, "occurredAt", d.occurredAt());
         scalar(sb, "precision", d.precision());

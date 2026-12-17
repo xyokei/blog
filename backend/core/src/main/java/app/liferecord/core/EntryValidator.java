@@ -36,6 +36,11 @@ public final class EntryValidator {
             errors.add(new ValidationError("payload", "must not be null"));
             return errors;
         }
+        if (p.id() == null) {
+            errors.add(new ValidationError("id", "is required"));
+        } else if (Ulid.parse(p.id()) instanceof Result.Err<Ulid>) {
+            errors.add(new ValidationError("id", "must be a 26-character ULID"));
+        }
         addIfErr(errors, Slug.parse(p.slug(), maxSlugLength), "slug");
         EntryType type = null;
         if (p.type() == null) {

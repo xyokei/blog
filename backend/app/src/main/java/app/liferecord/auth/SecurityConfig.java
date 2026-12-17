@@ -42,7 +42,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(a -> a
                         .requestMatchers(HttpMethod.PUT, "/api/entries/*")
                         .hasAnyAuthority("ROLE_OWNER", "SCOPE_content:write")
-                        .requestMatchers(HttpMethod.DELETE, "/api/entries/*")
+                        .requestMatchers(HttpMethod.DELETE, "/api/entries/by-id/*")
                         .hasAnyAuthority("ROLE_OWNER", "SCOPE_content:write")
                         .requestMatchers(HttpMethod.GET, "/api/media")
                         .hasAnyAuthority("ROLE_OWNER", "SCOPE_media:read")

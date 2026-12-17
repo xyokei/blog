@@ -1,6 +1,7 @@
 package app.liferecord.content.write;
 
 import app.liferecord.common.NotFoundException;
+import app.liferecord.common.SlugConflictException;
 import app.liferecord.common.ValidationException;
 import app.liferecord.common.cache.CacheInvalidator;
 import app.liferecord.common.config.SiteProperties;
@@ -76,18 +77,19 @@ public class EntryWriteService {
             cache.invalidateContent();
         }
         // 只记录 slug 与 content_hash,不记录正文
-        LOG.info("entry put slug={} hash={} result={}", payload.slug(), hash, result.label());
+        LOG.info("entry put uid={} slug={} hash={} result={}", payload.id(), payload.slug(), hash, result.label());
         return result;
     }
 
-    public void delete(String slug) {
+    /** 按固定 id 删除(文章被设为隐藏时由 CLI 调用)。不存在返回 404。 */
+    public void delete(String entryUid) {
         tx.executeWithoutResult(status -> {
-            EntryEntity e = entries.lockBySlug(slug)
+            EntryEntity e = entries.lockByUid(entryUid)
                     .orElseThrow(() -> new NotFoundException("delete: entry does not exist"));
             entries.delete(e.id);
         });
         cache.invalidateContent();
-        LOG.info("entry deleted slug={}", slug);
+        LOG.info("entry deleted uid={}", entryUid);
     }
 
     /** 校验器之外的站点策略:HTTPS 未声明时不能写 members;公开 Entry 不能引用私有 bucket 的媒体。 */
@@ -110,7 +112,12 @@ public class EntryWriteService {
 
     private PutResult doPut(EntryPayload p, String hash) {
         LocalDateTime now = LocalDateTime.ofInstant(clock.instant(), ZoneOffset.UTC).truncatedTo(ChronoUnit.SECONDS);
-        Optional<EntryEntity> existing = entries.lockBySlug(p.slug());
+        Optional<EntryEntity> existing = entries.lockByUid(p.id());
+        // 目标 slug 不能被另一个条目占用(同一个条目改 slug 除外)
+        Optional<EntryEntity> slugOwner = entries.lockBySlug(p.slug());
+        if (slugOwner.isPresent() && (existing.isEmpty() || !slugOwner.get().id.equals(existing.get().id))) {
+            throw new SlugConflictException();
+        }
         if (existing.isPresent() && hash.equals(existing.get().contentHash)) {
             return new PutResult(false, false);
         }
@@ -121,6 +128,7 @@ public class EntryWriteService {
         String previousStatus = created ? null : e.status;
         LocalDateTime previousPublishedAt = created ? null : e.publishedAt;
 
+        e.uid = p.id();
         e.slug = p.slug();
         e.entryType = p.type();
         e.occurredAt = LocalDateTime.ofInstant(
